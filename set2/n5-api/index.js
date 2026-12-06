@@ -23,6 +23,15 @@ function getAllStudents(res) {
     sendJson(res, 200, students);
 }
 
+function getOneStudent(res, id) {
+    const student = students.find((item) => item.id === id);
+    if (!student) {
+        sendJson(res, 404, { message: 'student not found' });
+        return;
+    }
+    sendJson(res, 200, student);
+}
+
 const server = http.createServer((req, res) => {
     const parts = req.url.split('?')[0].split('/').filter(Boolean);
     const method = req.method;
@@ -35,7 +44,10 @@ const server = http.createServer((req, res) => {
     const id = parts[2] ? Number(parts[2]) : null;
     if (method === 'GET' && id === null) {
         getAllStudents(res);
-    } else {
+    } else if (method === 'GET') {
+        getOneStudent(res, id);
+    } 
+    else {
         sendJson(res, 405, { message: 'method not allowed' });
     }
 });
