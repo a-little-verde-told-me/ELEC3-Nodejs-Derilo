@@ -100,6 +100,16 @@ function updateStudent(req, res, id) {
     });
 }
 
+function deleteStudent(res, id) {
+    const index = students.findIndex((item) => item.id === id);
+    if (index === -1) {
+        sendJson(res, 404, { message: 'student not found' });
+        return;
+    }
+    const removed = students.splice(index, 1)[0];
+    sendJson(res, 200, { message: 'student deleted', student: removed });
+}
+
 const server = http.createServer((req, res) => {
     const parts = req.url.split('?')[0].split('/').filter(Boolean);
     const method = req.method;
@@ -118,6 +128,8 @@ const server = http.createServer((req, res) => {
         createStudent(req, res);
     } else if (method === 'PUT' && id !== null) {
         updateStudent(req, res, id);
+    } else if (method === 'DELETE' && id !== null) {
+        deleteStudent(res, id);
     } 
     else {
         sendJson(res, 405, { message: 'method not allowed' });
