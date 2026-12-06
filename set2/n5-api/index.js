@@ -77,6 +77,29 @@ function createStudent(req, res) {
     });
 }
 
+function updateStudent(req, res, id) {
+    const student = students.find((item) => item.id === id);
+    if (!student) {
+        sendJson(res, 404, { message: 'student not found' });
+        return;
+    }
+    readBody(req, (error, data) => {
+        if (error || data === null || typeof data !== 'object') {
+            sendJson(res, 400, { message: 'the request body must be valid JSON' });
+            return;
+        }
+        const problem = checkStudent(data);
+        if (problem) {
+            sendJson(res, 400, { message: problem });
+            return;
+        }
+        student.name = data.name.trim();
+        student.section = data.section.trim();
+        student.average = data.average;
+        sendJson(res, 200, student);
+    });
+}
+
 const server = http.createServer((req, res) => {
     const parts = req.url.split('?')[0].split('/').filter(Boolean);
     const method = req.method;
@@ -93,6 +116,8 @@ const server = http.createServer((req, res) => {
         getOneStudent(res, id);
     } else if (method === 'POST' && id === null) {
         createStudent(req, res);
+    } else if (method === 'PUT' && id !== null) {
+        updateStudent(req, res, id);
     } 
     else {
         sendJson(res, 405, { message: 'method not allowed' });
