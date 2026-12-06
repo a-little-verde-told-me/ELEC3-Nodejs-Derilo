@@ -40,7 +40,7 @@
 ![N4 not found](set2/n4-server/screenshots/n4_not_found.png)
 
 ### N5: REST-style API
-![N5 get all](set2/n5-api/screenshots/n5_screenshots.png)
+![N5 screenshot](set2/n5-api/screenshots/n5_screenshot.png)
 
 ### N6: Middleware and API Testing
 ![N6 get all](set2/n6-middleware/screenshots/n6_get_all.png)
