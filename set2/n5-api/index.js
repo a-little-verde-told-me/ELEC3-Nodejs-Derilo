@@ -32,6 +32,51 @@ function getOneStudent(res, id) {
     sendJson(res, 200, student);
 }
 
+function readBody(req, callback) {
+    let body = '';
+    req.on('data', (chunk) => {
+        body += chunk;
+    });
+    req.on('end', () => {
+        try {
+            callback(null, JSON.parse(body));
+        } catch (error) {
+            callback(error);
+        }
+    });
+}
+
+function checkStudent(data) {
+    if (typeof data.name !== 'string' || data.name.trim() === '') {
+        return 'name is required and must be text';
+    }
+    if (typeof data.section !== 'string' || data.section.trim() === '') {
+        return 'section is required and must be text';
+    }
+    if (typeof data.average !== 'number' || data.average < 0 || data.average > 100) {
+        return 'average is required and must be a number from 0 to 100';
+    }
+    return null;
+}
+
+function createStudent(req, res) {
+    readBody(req, (error, data) => {
+        if (error || data === null || typeof data !== 'object') {
+            sendJson(res, 400, { message: 'the request body must be valid JSON' });
+            return;
+        }
+        const problem = checkStudent(data);
+        if (problem) {
+            sendJson(res, 400, { message: problem });
+            return;
+        }
+        const newStudent = { id: nextId, name: data.name.trim(), section: data.section.trim(), average: data.average };
+        nextId++;
+        students.push(newStudent);
+        sendJson(res, 201, newStudent);
+    });
+}
+
 const server = http.createServer((req, res) => {
     const parts = req.url.split('?')[0].split('/').filter(Boolean);
     const method = req.method;
@@ -46,6 +91,8 @@ const server = http.createServer((req, res) => {
         getAllStudents(res);
     } else if (method === 'GET') {
         getOneStudent(res, id);
+    } else if (method === 'POST' && id === null) {
+        createStudent(req, res);
     } 
     else {
         sendJson(res, 405, { message: 'method not allowed' });
