@@ -38,6 +38,9 @@ const server = http.createServer((req, res) => {
             <p>Facebook: <a href="https://www.facebook.com/igderilo/">Ian Derilo</a></p>`
         );
     }
+    else {
+        sendPage(res, 404, '404', '<p>Page not found</p>');
+    }
 });
 
 server.listen(port, () => {
