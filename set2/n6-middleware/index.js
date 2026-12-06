@@ -14,8 +14,38 @@ let students = [
 ];
 let nextId = 4; 
 
+function logger(req, res, next) {
+    const time = new Date().toLocaleString();
+    console.log(`${time} | ${req.method} ${req.url}`);
+    next();
+}
+
+
+function jsonMiddleware(req, res, next) {
+    res.setHeader('Content-Type', 'application/json');
+    next();
+}
+
+const middlewares = [logger, jsonMiddleware];
+
+function runMiddleware(req, res, finalHandler) {
+    let index = 0;
+
+    function next() {
+        if (index < middlewares.length) {
+            const current = middlewares[index];
+            index++;
+            current(req, res, next);
+        } else {
+            finalHandler(req, res);
+        }
+    }
+
+    next();
+}
+
 function sendJson(res, statusCode, data) {
-    res.writeHead(statusCode, { 'Content-Type': 'application/json' });
+    res.statusCode = statusCode;
     res.end(JSON.stringify(data));
 }
 
@@ -110,7 +140,7 @@ function deleteStudent(res, id) {
     sendJson(res, 200, { message: 'student deleted', student: removed });
 }
 
-const server = http.createServer((req, res) => {
+function handleRequest(req, res) {
     const parts = req.url.split('?')[0].split('/').filter(Boolean);
     const method = req.method;
 
@@ -134,6 +164,10 @@ const server = http.createServer((req, res) => {
     else {
         sendJson(res, 405, { message: 'method not allowed' });
     }
+};
+
+const server = http.createServer((req, res) => {
+    runMiddleware(req, res, handleRequest);
 });
 
 server.listen(port, () => {
